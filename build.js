@@ -14,6 +14,9 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 
+// 0. Refuse to build a site that breaks its own invariants (see check.js).
+require("./check.js");
+
 const SRC = path.join(__dirname, "public");
 const OUT = path.join(__dirname, "dist");
 

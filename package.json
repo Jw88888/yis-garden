@@ -1,4 +1,8 @@
 {
+  "scripts": {
+    "test": "node check.js",
+    "build": "node build.js"
+  },
   "devDependencies": {
     "wrangler": "^4.110.0"
   }

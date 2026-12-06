@@ -1,66 +1,33 @@
 # Yi's Garden
 
-A static garden blog — plain HTML/CSS. You edit files in `public/`; a tiny
-zero-dependency build (`node build.js`) copies them to `dist/` and generates
-the rest; the original iPhone photos (HEIC/MOV) stay out of git.
+A static garden blog. Edit files in `public/`. `node build.js` runs
+`check.js`, then writes the deployable site to `dist/`. The original iPhone
+photos (HEIC/MOV) stay out of git.
 
-## Structure
+`npm test` checks the site's invariants: links, image sizes, post metadata,
+homepage cards and affiliate config. The build refuses to run if any check
+fails, so a broken page can't deploy. The error message names the fix.
 
-- `public/` — the deployable site (HTML, CSS, images)
-- `public/js/affiliate.js` — **the one place to edit affiliate products.**
-  Set `AMAZON_TAG` here once your Amazon Associates account is approved
-  (e.g. `"yisgarden-20"`); all Amazon links pick it up automatically. The
-  `GARDEN_SHED` object holds every "From my garden shed" box, one list per
-  post — edit the `text`, `url`, and `note` of any item, or add/remove items,
-  and the boxes re-render themselves. No HTML editing needed.
-- `photos/` — web-sized JPEGs converted from the originals (not deployed, kept
-  locally as source material)
+## Deploying (Cloudflare Pages)
 
-## Deploying to Cloudflare Pages
-
-1. Push this repo to GitHub.
-2. In the Cloudflare dashboard: **Workers & Pages → Create → Pages →
-   Connect to Git**, pick this repo.
-3. Build settings:
-   - **Framework preset:** None
-   - **Build command:** `node build.js`
-   - **Build output directory:** `dist`
-4. Deploy. Every `git push` redeploys automatically.
+Connect the GitHub repo under **Workers & Pages → Create → Pages**. Use
+framework preset **None**, build command `node build.js` and output
+directory `dist`. Every push redeploys.
 
 ## Adding a post
 
-1. Convert/resize the photo:
-   `sips -s format jpeg -s formatOptions 82 --resampleHeightWidthMax 1600 IMG_XXXX.HEIC --out public/images/descriptive-name.jpg`
-2. Copy an existing file in `public/posts/` as a template and edit.
-   Keep the `article:published_time` meta tag accurate — the build reads it.
-3. Add a card for it at the top of the grid in `public/index.html`
-   (make a thumb: `sips -s format jpeg -s formatOptions 75 --resampleHeightWidthMax 800 public/images/descriptive-name.jpg --out public/images/thumb-descriptive-name.jpg`).
+1. Convert the photo, plus its 800px version (every photo gets one, so
+   phones don't download the 1600px file):
+   `sips -s format jpeg -s formatOptions 82 --resampleHeightWidthMax 1600 IMG_XXXX.HEIC --out public/images/name.jpg`
+   `sips -s format jpeg -s formatOptions 75 --resampleHeightWidthMax 800 public/images/name.jpg --out public/images/thumb-name.jpg`
+2. Copy a file in `public/posts/` and edit it. Each `<img>` lists both sizes:
+   `srcset="../images/thumb-name.jpg 800w, ../images/name.jpg 1600w" sizes="(max-width: 59rem) calc(100vw - 3rem), 56rem"`
+   (for a portrait photo the widths are 600w and 1200w). Add its card at the
+   top of `public/index.html`.
+3. Run `npm test` until it passes.
 
-## What the build generates
+## Affiliate products
 
-`build.js` handles these automatically on every deploy — don't edit them by hand:
-
-- content-hashed `style.css` / `affiliate.js` filenames (cache-busting)
-- `sitemap.xml` and the RSS feed `feed.xml`, built from each post's meta tags
-- the "← Earlier / Later →" links at the bottom of each post
-
-## Editing the affiliate product boxes
-
-All products live in `GARDEN_SHED` in `public/js/affiliate.js`, keyed by post
-slug (the filename without `.html`). Each item is `{ text, url, note }`:
-
-```js
-"june-roses": [
-  { text: "A sturdy metal obelisk trellis",
-    url:  "https://www.amazon.com/s?k=garden+obelisk+trellis",
-    note: "the climber's whole personality depends on it." },
-],
-```
-
-Change the text or link, add or remove items — the box on that post rebuilds
-itself (the build takes care of browser caching). Notes:
-
-- Links point at Amazon search results so they never go stale; swap in a
-  specific product URL any time.
-- `rel="nofollow sponsored"`, the per-box disclosure, and the footer disclosure
-  are added automatically — Amazon requires them, so leave them in.
+Edit `GARDEN_SHED` in `public/js/affiliate.js`. Set `AMAZON_TAG` there once
+the Associates account is approved. Amazon requires the per-box disclosure
+and the `rel="nofollow sponsored"` that the script adds, so keep them.
