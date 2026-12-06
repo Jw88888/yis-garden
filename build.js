@@ -64,9 +64,29 @@ for (const rel of HASHED) {
 const names = HASHED.map((r) => r.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|");
 const refRe = new RegExp(`(href|src)="((?:\\.\\./|/)?)(${names})(\\?[^"]*)?"`, "g");
 
+// 3b. Wrap each JPEG <img> in <picture> with an AVIF <source> (made by
+//     `npm run avif`). Browsers without AVIF fall back to the <img>.
+const avifOf = (url) => url.replace(/\.jpe?g$/i, ".avif");
+const tagAttr = (tag, name) => (tag.match(new RegExp(`\\s${name}="([^"]*)"`)) || [])[1];
+
+function addAvif(html, file) {
+  return html.replace(/<img\b[^>]*>/g, (tag) => {
+    const src = tagAttr(tag, "src"), srcset = tagAttr(tag, "srcset"), sizes = tagAttr(tag, "sizes");
+    if (!src || !/\.jpe?g$/i.test(src)) return tag;
+    const entries = srcset ? srcset.split(",").map((s) => s.trim().split(/\s+/)) : [[src]];
+    const hasAvif = entries.every(([url]) => {
+      const abs = url.startsWith("/") ? path.join(OUT, url) : path.resolve(path.dirname(file), url);
+      return fs.existsSync(avifOf(abs));
+    });
+    if (!hasAvif) return tag;
+    const set = entries.map(([url, w]) => (w ? `${avifOf(url)} ${w}` : avifOf(url))).join(", ");
+    return `<picture><source type="image/avif" srcset="${set}"${sizes ? ` sizes="${sizes}"` : ""}>${tag}</picture>`;
+  });
+}
+
 function rewriteHtml(file) {
   const s = fs.readFileSync(file, "utf8");
-  const out = s.replace(refRe, (m, attr, prefix, name) => `${attr}="${prefix}${renamed[name]}"`);
+  const out = addAvif(s.replace(refRe, (m, attr, prefix, name) => `${attr}="${prefix}${renamed[name]}"`), file);
   if (out !== s) fs.writeFileSync(file, out);
 }
 
@@ -150,4 +170,4 @@ ${items.join("\n")}
 
 console.log("Built dist/ with content-hashed assets:");
 for (const [k, v] of Object.entries(renamed)) console.log(`  ${k}  ->  ${v}`);
-console.log(`Generated sitemap.xml and feed.xml (${posts.length} posts), post prev/next links.`);
+console.log(`Generated sitemap.xml and feed.xml (${posts.length} posts), post prev/next links, AVIF <picture> sources.`);

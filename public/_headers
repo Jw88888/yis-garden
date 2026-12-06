@@ -13,3 +13,7 @@ https://:project.pages.dev/*
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: SAMEORIGIN
   Permissions-Policy: camera=(), microphone=(), geolocation=(), interest-cohort=()
+
+# Font filenames carry the upstream version, so they never change in place.
+/fonts/*.woff2
+  Cache-Control: public, max-age=31536000, immutable

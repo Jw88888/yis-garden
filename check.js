@@ -173,9 +173,13 @@ for (const c of cards) {
 if (!/class="card card--featured"[\s\S]*?href="\/posts\/([^"]+)"/.test(index) || RegExp.$1 !== expected[0])
   fail("index.html", `the featured card should be the newest post (${expected[0]})`);
 
-/* ---- 6. no orphaned images shipped ---- */
-for (const rel of files.filter((f) => f.startsWith("images/")))
-  if (!referenced.has(rel)) fail(rel, "not referenced by any page (delete it or use it)");
+/* ---- 6. no orphaned images shipped; every JPEG has its AVIF twin ---- */
+for (const rel of files.filter((f) => f.startsWith("images/"))) {
+  const jpg = rel.replace(/\.avif$/, ".jpg");
+  if (rel.endsWith(".avif") && !fileSet.has(jpg)) fail(rel, "AVIF has no matching .jpg (delete it)");
+  else if (!referenced.has(jpg)) fail(rel, "not referenced by any page (delete it or use it)");
+  if (/\.jpe?g$/i.test(rel) && !fileSet.has(rel.replace(/\.jpe?g$/i, ".avif"))) fail(rel, "no .avif twin (run `npm run avif`)");
+}
 
 if (errors.length) {
   console.error(`check.js: ${errors.length} problem(s):\n  ` + errors.join("\n  "));

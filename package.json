@@ -1,9 +1,11 @@
 {
   "scripts": {
     "test": "node check.js",
-    "build": "node build.js"
+    "build": "node build.js",
+    "avif": "node avif.js"
   },
   "devDependencies": {
+    "sharp": "^0.34.5",
     "wrangler": "^4.110.0"
   }
 }

@@ -24,7 +24,17 @@ directory `dist`. Every push redeploys.
    `srcset="../images/thumb-name.jpg 800w, ../images/name.jpg 1600w" sizes="(max-width: 59rem) calc(100vw - 3rem), 56rem"`
    (for a portrait photo the widths are 600w and 1200w). Add its card at the
    top of `public/index.html`.
-3. Run `npm test` until it passes.
+3. Run `npm install` once, then `npm run avif`. It writes an `.avif` copy of
+   each new JPEG (~36% smaller). The build wraps every `<img>` in a
+   `<picture>` that offers the AVIF, so write plain `<img>` tags.
+4. Run `npm test` until it passes.
+
+## Fonts
+
+Fraunces and Newsreader are self-hosted from `public/fonts/` (Latin subset,
+SIL OFL). No requests go to Google. To update one, download the new woff2
+with the version in its filename and change the `@font-face` in `style.css`
+and the preload links in each page.
 
 ## Affiliate products
 
