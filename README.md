@@ -28,14 +28,6 @@ directory `dist`. Every push redeploys.
    each new JPEG (~36% smaller). The build wraps every `<img>` in a
    `<picture>` that offers the AVIF, so write plain `<img>` tags.
 4. Run `npm test` until it passes.
-
-## Fonts
-
-Fraunces and Newsreader are self-hosted from `public/fonts/` (Latin subset,
-SIL OFL). No requests go to Google. To update one, download the new woff2
-with the version in its filename and change the `@font-face` in `style.css`
-and the preload links in each page.
-
 ## Affiliate products
 
 Edit `GARDEN_SHED` in `public/js/affiliate.js`. Set `AMAZON_TAG` there once
